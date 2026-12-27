@@ -297,6 +297,11 @@ class Bot:
             log(f"account fetch failed http={status} {json.dumps(account)[:200]}")
             return
         equity = fnum(account.get("equity"))
+        if equity <= 0:
+            # A zero/negative equity reading is a broken snapshot, never
+            # a sizing input: skip the cycle rather than trade on it.
+            log(f"equity snapshot unusable ({equity}), cycle skipped")
+            return
         status, pos_body = self.client.call("GET", "/v1/positions")
         if status != 200:
             log(f"positions fetch failed http={status}")
